@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Smart Services Hub</title>
+    <style>
+        :root { --primary: #8b5cf6; --bg: #f3e8ff; --text: #1a1a1a; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .card { background: white; padding: 2.5rem; border-radius: 20px; box-shadow: 0 10px 25px rgba(139, 92, 246, 0.15); width: 100%; max-width: 400px; text-align: center; border: 2px solid #8b5cf6; }
+        .logo { font-size: 28px; font-weight: 800; color: var(--primary); margin-bottom: 8px; }
+        h2 { font-size: 1.4rem; color: var(--text); margin-bottom: 25px; }
+        input { width: 100%; padding: 14px; margin: 8px 0; border: 1px solid #ddd; border-radius: 12px; box-sizing: border-box; font-size: 15px; outline: none; }
+        input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2); }
+        .forgot-pass { display: block; text-align: right; font-size: 13px; color: #666; text-decoration: none; margin-top: -5px; }
+        .btn { width: 100%; padding: 14px; background: var(--primary); color: white; border: none; border-radius: 12px; font-weight: 600; cursor: pointer; font-size: 16px; margin-top: 15px; }
+        .btn:hover { background: #7c3aed; }
+        .footer-link { margin-top: 25px; font-size: 14px; color: #666; }
+        .footer-link a { color: var(--primary); text-decoration: none; font-weight: 600; }
+        .error { color: #ef4444; font-size: 14px; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="logo">Smart Services Hub</div>
+        <h2>Welcome Back</h2>
+        <form id="loginForm">
+            <input type="email" id="logEmail" placeholder="Email address" required>
+            <input type="password" id="logPass" placeholder="Password" required>
+            <a href="#" class="forgot-pass">Forgot Password?</a>
+            <button type="submit" class="btn">Sign In</button>
+        </form>
+        <div class="error" id="login-error"></div>
+        <div class="footer-link">Not registered yet? <a href="signup.html">Sign up here</a></div>
+        <div class="footer-link" style="margin-top: 10px;">Are you an admin? <a href="admin-login.html">Admin Login</a></div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+        
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const errorDiv = document.getElementById('login-error');
+            errorDiv.textContent = '';
+            
+            const email = document.getElementById('logEmail').value;
+            const password = document.getElementById('logPass').value;
+            
+            try {
+                const res = await fetch(`${API_URL}/users/login`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({email, password})
+                });
+                const result = await res.json();
+                
+                if (result.error) {
+                    errorDiv.textContent = result.error;
+                } else {
+                    localStorage.setItem('loggedIn', 'true');
+                    localStorage.setItem('userName', result.name);
+                    localStorage.setItem('userRole', result.role || 'user');
+                    localStorage.setItem('userEmail', email);
+                    localStorage.setItem('userPassword', password);
+                    window.location.href = 'index.html';
+                }
+            } catch (err) {
+                errorDiv.textContent = 'Login failed. Make sure backend is running.';
+            }
+        });
+    </script>
+</body>
+</html>

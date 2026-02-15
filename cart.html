@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Services Hub - Cart</title>
+    <link rel="stylesheet" href="css/style.css">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Shared Header -->
+    <header class="header">
+        <div class="logo" onclick="window.location.href='index.html'">
+            <img src="images/logo.png" alt="Smart Services Hub Logo">
+            <span>Smart Services Hub</span>
+        </div>
+        <nav class="nav">
+            <a href="index.html">Home</a>
+            <a href="cart.html">Cart <span id="cart-count">0</span></a>
+            <a href="history.html">History</a>
+<a href="admin.html" id="admin-link" style="display: none;">Admin</a>
+
+            <a href="login.html" id="auth-link">Login</a>
+        </nav>
+        <button class="hamburger">☰</button>
+    </header>
+
+    <!-- Cart Section -->
+    <section class="cart-section">
+        <div class="cart-container">
+            <!-- Cart Items -->
+            <div class="cart-items">
+                <h2><i class="ph-fill ph-shopping-cart"></i> Your Cart</h2>
+                <div id="cart-items">
+                    <p style="text-align: center; padding: 2rem; color: var(--text-gray);">Your cart is empty.</p>
+                </div>
+                <button class="btn-add" onclick="window.location.href='index.html'" style="margin-top: 1rem; width: auto; padding: 0.75rem 1.5rem;">
+                    <i class="ph ph-plus"></i> Add More Services
+                </button>
+            </div>
+
+            <!-- Cart Summary -->
+            <div class="cart-summary">
+                <h3><i class="ph-fill ph-receipt"></i> Order Summary</h3>
+                
+                <!-- Address Input -->
+                <div class="address-section" style="margin-bottom: 1.5rem;">
+                    <h4><i class="ph-fill ph-map-pin"></i> Service Address</h4>
+                    <textarea id="service-address" placeholder="Enter your complete address where you need the service..." rows="3" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-family: 'Inter', sans-serif; font-size: 14px; resize: vertical; box-sizing: border-box;"></textarea>
+                </div>
+                
+                <!-- Mobile Number Input -->
+                <div class="mobile-section" style="margin-bottom: 1.5rem;">
+                    <h4><i class="ph-fill ph-phone"></i> Preferred Mobile Number</h4>
+                    <input type="tel" id="mobile-number" placeholder="Enter 10-digit mobile number" maxlength="10" pattern="[0-9]{10}" required style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-family: 'Inter', sans-serif; font-size: 14px; box-sizing: border-box;">
+                </div>
+
+                
+                <div class="summary-row">
+                    <span>Subtotal</span>
+                    <span>₹<span id="subtotal">0</span></span>
+                </div>
+                <div class="summary-row">
+                    <span>Tax (3%)</span>
+                    <span>₹<span id="tax">0</span></span>
+                </div>
+                <div class="summary-row total">
+                    <span>Total (INR)</span>
+                    <span>₹<span id="total">0</span></span>
+                </div>
+                
+                <!-- Payment Method Selection -->
+                <div class="payment-methods" style="margin-top: 1.5rem;">
+                    <h4><i class="ph-fill ph-credit-card"></i> Payment Method</h4>
+                    <div class="payment-option">
+                        <input type="radio" id="pay-service" name="payment-method" value="pay-at-service" checked>
+                        <label for="pay-service">
+                            <i class="ph-fill ph-money"></i> Pay at Service
+                        </label>
+                    </div>
+                </div>
+                
+                <button class="btn-primary" style="width: 100%; margin-top: 1.5rem; padding: 1rem;" onclick="processCheckout()">
+                    <i class="ph-fill ph-check-circle"></i> Confirm Booking
+                </button>
+                <button class="btn-add" style="margin-top: 0.75rem; width: 100%;" onclick="window.location.href='index.html'">
+                    <i class="ph ph-arrow-left"></i> Continue Shopping
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Chat Widget (Static) -->
+    <button class="fab" onclick="toggleChat()">
+        <i class="ph-fill ph-chat-circle-dots"></i>
+    </button>
+
+    <div class="chat-window" id="chat-window">
+        <div class="chat-header">
+            <span><i class="ph-fill ph-sparkle"></i> Chat with Us</span>
+            <button onclick="toggleChat()"><i class="ph ph-x"></i></button>
+        </div>
+        <div class="chat-messages" id="chat-messages">
+            <div class="chat-msg ai">Hello! How can we help you today?</div>
+        </div>
+        <div class="chat-input-area">
+            <input type="text" id="chat-input" placeholder="Type your message...">
+            <button onclick="sendMessage()"><i class="ph-bold ph-paper-plane-right"></i></button>
+        </div>
+    </div>
+
+    <!-- Shared Footer -->
+    <footer class="footer">
+        <p>© 2026 Smart Services Hub</p>
+        <div class="footer-links">
+            <a href="#">About</a>
+            <a href="#">Contact</a>
+            <a href="#">Terms</a>
+        </div>
+    </footer>
+
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

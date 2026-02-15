@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Services Hub - Admin</title>
+    <!-- Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        :root {
+            --primary: #8b5cf6;
+            --primary-dark: #7c3aed;
+            --secondary: #f3f4f6;
+            --text-dark: #1f2937;
+            --text-gray: #4b5563;
+            --text-light: #9ca3af;
+            --white: #ffffff;
+            --danger: #ef4444;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --bg-body: #f9fafb;
+            --border: #e5e7eb;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --radius-md: 8px;
+            --radius-lg: 12px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg-body); color: var(--text-dark); line-height: 1.5; }
+        button { border: none; background: none; cursor: pointer; font-family: inherit; transition: all 0.2s; }
+
+        /* --- Admin Layout --- */
+        .admin-container { max-width: 1200px; margin: 0 auto; padding: 2rem 1rem; }
+        
+        .admin-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
+        .admin-header h1 { font-size: 1.75rem; font-weight: 700; }
+        .admin-date { font-size: 0.875rem; color: var(--text-gray); background: white; padding: 0.5rem 1rem; border-radius: var(--radius-md); border: 1px solid var(--border); }
+
+        /* --- Stats Grid --- */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+        .stat-card { background: white; padding: 1.5rem; border-radius: var(--radius-lg); border: 1px solid var(--border); box-shadow: var(--shadow-sm); display: flex; align-items: center; gap: 1rem; }
+        .stat-icon { width: 50px; height: 50px; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; }
+        .stat-val { font-size: 1.5rem; font-weight: 800; }
+        .stat-label { font-size: 0.875rem; color: var(--text-gray); }
+
+        /* --- Admin Table --- */
+        .admin-table-container { background: white; border-radius: var(--radius-lg); border: 1px solid var(--border); overflow: hidden; box-shadow: var(--shadow-sm); }
+        .table-header { padding: 1.5rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th { padding: 1rem 1.5rem; background: #f9fafb; font-size: 0.75rem; font-weight: 700; color: var(--text-light); text-transform: uppercase; border-bottom: 1px solid var(--border); }
+        td { padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border); font-size: 0.875rem; vertical-align: middle; }
+        
+        .status-pill { padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 700; }
+        .pill-pending { background: #fffbeb; color: #d97706; }
+        .pill-completed { background: #ecfdf5; color: #059669; }
+        .pill-cancelled { background: #fef2f2; color: #dc2626; }
+        
+        .action-btns { display: flex; gap: 0.5rem; }
+        .btn-action { width: 32px; height: 32px; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; border: 1px solid var(--border); }
+        .btn-action:hover { background: var(--secondary); }
+        .btn-cancel { color: var(--danger); }
+        .btn-complete { color: var(--success); }
+
+        /* Colors */
+        .bg-indigo { background: #e0e7ff; color: #4f46e5; }
+        .bg-orange { background: #fff7ed; color: var(--warning); }
+        .bg-green { background: #f0fdf4; color: var(--success); }
+
+        .error-message { 
+            background: #fef2f2; 
+            color: #dc2626; 
+            padding: 1rem; 
+            border-radius: var(--radius-md); 
+            margin-bottom: 1rem; 
+            border: 1px solid #fecaca;
+        }
+        .loading-message { 
+            text-align: center; 
+            padding: 3rem; 
+            color: var(--text-gray); 
+        }
+        .btn-refresh { 
+            background: var(--primary); 
+            color: white; 
+            padding: 0.5rem 1rem; 
+            border-radius: var(--radius-md); 
+            font-size: 0.875rem; 
+        }
+        .btn-refresh:hover { 
+            background: var(--primary-dark); 
+        }
+
+        @media (max-width: 768px) {
+            .admin-table-container { overflow-x: auto; }
+        }
+
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="logo">
+            <img src="images/logo.png" alt="Smart Services Hub Logo">
+            <span>Smart Services Hub</span>
+        </div>
+        <nav class="nav">
+            <a href="index.html">Home</a>
+            <a href="cart.html">Cart <span id="cart-count">0</span></a>
+            <a href="history.html">History</a>
+            <a href="admin.html" class="active">Admin</a>
+            <a href="login.html" id="auth-link">Login</a>
+        </nav>
+        <button class="hamburger">☰</button>
+    </header>
+
+    <!-- Admin Dashboard -->
+    <div class="admin-container">
+        <div class="admin-header">
+            <h1>Admin Dashboard</h1>
+            <div class="admin-date">
+                <i class="ph ph-calendar"></i> <span id="current-date"></span>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon bg-indigo"><i class="ph ph-clipboard-text"></i></div>
+                <div>
+                    <div class="stat-val" id="total-bookings">0</div>
+                    <div class="stat-label">Total Bookings</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon bg-orange"><i class="ph ph-clock"></i></div>
+                <div>
+                    <div class="stat-val" id="pending-requests">0</div>
+                    <div class="stat-label">Pending Requests</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon bg-green"><i class="ph ph-check-circle"></i></div>
+                <div>
+                    <div class="stat-val" id="completed-orders">0</div>
+                    <div class="stat-label">Orders Completed</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Orders Table -->
+        <div class="admin-table-container">
+            <div class="table-header">
+                <h3 style="font-size:1rem;">User Service Requests</h3>
+                <button class="btn-refresh" onclick="loadAdminData()">
+                    <i class="ph ph-arrows-clockwise"></i> Refresh
+                </button>
+            </div>
+            <div id="error-container"></div>
+            <div id="loading-message" class="loading-message" style="display: none;">
+                <i class="ph ph-spinner ph-spin" style="font-size: 2rem;"></i>
+                <p>Loading orders...</p>
+            </div>
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Customer</th>
+                        <th>Service</th>
+                        <th>Date</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="orders-table-body">
+                    <!-- Orders will be loaded here -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>© 2026 Smart Services Hub</p>
+        <div class="footer-links">
+            <a href="#">About</a>
+            <a href="#">Contact</a>
+            <a href="#">Terms</a>
+        </div>
+    </footer>
+
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        // Check if user is admin before loading page
+        const loggedIn = localStorage.getItem('loggedIn') === 'true';
+        const userRole = localStorage.getItem('userRole');
+        
+        if (!loggedIn || userRole !== 'admin') {
+            // Not authorized - redirect to index
+            alert('Access denied! Only administrators can access this page.');
+            window.location.href = 'index.html';
+        }
+
+        // Set current date
+        document.getElementById('current-date').textContent = new Date().toLocaleDateString('en-US', { 
+            year: 'numeric', 
+            month: 'long', 
+            day: 'numeric' 
+        });
+
+        // Load admin data
+        loadAdminData();
+
+        async function loadAdminData() {
+            const errorContainer = document.getElementById('error-container');
+            const loadingMessage = document.getElementById('loading-message');
+            const tbody = document.getElementById('orders-table-body');
+            
+            // Clear previous errors
+            errorContainer.innerHTML = '';
+            
+            // Show loading
+            loadingMessage.style.display = 'block';
+            tbody.innerHTML = '';
+            
+            try {
+                const orders = await api.getOrders();
+                
+                // Hide loading
+                loadingMessage.style.display = 'none';
+                
+                // Check if orders is an array
+                if (!Array.isArray(orders)) {
+                    errorContainer.innerHTML = '<div class="error-message"><i class="ph ph-warning-circle"></i> Error: Invalid response from server. Please check if the backend is running.</div>';
+                    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:3rem; color:var(--text-gray);">Failed to load orders.</td></tr>';
+                    return;
+                }
+                
+                const totalBookings = orders.length;
+                const pendingRequests = orders.filter(o => o.status === 'Pending').length;
+                const completedOrders = orders.filter(o => o.status === 'Completed').length;
+
+                document.getElementById('total-bookings').textContent = totalBookings;
+                document.getElementById('pending-requests').textContent = pendingRequests;
+                document.getElementById('completed-orders').textContent = completedOrders;
+
+                if (orders.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:3rem; color:var(--text-gray);">No orders yet.</td></tr>';
+                    return;
+                }
+
+
+            tbody.innerHTML = orders.map(order => `
+                <tr>
+                    <td style="font-weight:600; color:var(--primary);">${order.id}</td>
+                    <td>${order.customer}</td>
+                    <td>${order.service}</td>
+                    <td style="color:var(--text-gray);">${order.date}</td>
+                    <td style="font-weight:700;">₹${order.total}</td>
+                    <td>
+                        <span class="status-pill pill-${order.status.toLowerCase()}">${order.status}</span>
+                    </td>
+                    <td>
+                        <div class="action-btns">
+                            ${order.status === 'Pending' ? `
+                                <button class="btn-action btn-complete" title="Mark Complete" onclick="updateOrderStatus('${order.id}', 'Completed')">
+                                    <i class="ph-bold ph-check"></i>
+                                </button>
+                                <button class="btn-action btn-cancel" title="Cancel Order" onclick="updateOrderStatus('${order.id}', 'Cancelled')">
+                                    <i class="ph-bold ph-x"></i>
+                                </button>
+                            ` : `
+                                <button class="btn-action" title="Restore to Pending" onclick="updateOrderStatus('${order.id}', 'Pending')">
+                                    <i class="ph-bold ph-arrow-counter-clockwise"></i>
+                                </button>
+                            `}
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+            } catch (err) {
+                loadingMessage.style.display = 'none';
+                errorContainer.innerHTML = '<div class="error-message"><i class="ph ph-warning-circle"></i> Error loading orders: ' + err.message + '. Please ensure the backend server is running on http://localhost:5000</div>';
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:3rem; color:var(--text-gray);">Failed to load orders. Check console for details.</td></tr>';
+                console.error('Error in loadAdminData:', err);
+            }
+        }
+
+        async function updateOrderStatus(orderId, newStatus) {
+            try {
+                await api.updateOrder(orderId, {status: newStatus});
+                loadAdminData();
+                alert(`Order ${orderId} marked as ${newStatus}`);
+            } catch (err) {
+                alert('Failed to update order status. Please try again.');
+                console.error('Error updating order:', err);
+            }
+        }
+
+    </script>
+</body>
+</html>
